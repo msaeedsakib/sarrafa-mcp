@@ -70,4 +70,35 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "cancel_replace_order",
+    "Cancel an existing order and place a new one atomically",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      side: z.enum(["BUY", "SELL"]).describe("Order side"),
+      type: z.enum([
+        "LIMIT", "MARKET", "STOP_LOSS", "STOP_LOSS_LIMIT",
+        "TAKE_PROFIT", "TAKE_PROFIT_LIMIT", "LIMIT_MAKER",
+      ]).describe("Order type"),
+      cancelReplaceMode: z.enum(["STOP_ON_FAILURE", "ALLOW_FAILURE"]).describe("Cancel-replace mode"),
+      cancelOrderId: z.number().optional().describe("Order ID to cancel"),
+      cancelOrigClientOrderId: z.string().optional().describe("Original client order ID to cancel"),
+      cancelNewClientOrderId: z.string().optional().describe("New client order ID for cancel"),
+      timeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Time in force"),
+      quantity: z.number().optional().describe("New order quantity"),
+      quoteOrderQty: z.number().optional().describe("Quote quantity for MARKET orders"),
+      price: z.number().optional().describe("New order price"),
+      stopPrice: z.number().optional().describe("Stop price for stop orders"),
+      newClientOrderId: z.string().optional().describe("Client order ID for new order"),
+    },
+    async (params) => {
+      try {
+        const result = await client.replaceOrder(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
