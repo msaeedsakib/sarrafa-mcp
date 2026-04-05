@@ -215,4 +215,29 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "margin_repay",
+    "Repay margin loan",
+    {
+      asset: z.string().describe("Asset to repay, e.g. USDT"),
+      amount: z.number().describe("Amount to repay"),
+      isIsolated: z.boolean().optional().describe("True for isolated margin"),
+      symbol: z.string().describe("Trading pair, required for isolated margin"),
+    },
+    async ({ asset, amount, isIsolated, symbol }) => {
+      try {
+        const result = await client.submitMarginAccountBorrowRepay({
+          asset,
+          amount,
+          isIsolated: isIsolated ? "TRUE" : "FALSE",
+          symbol,
+          type: "REPAY",
+        });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
