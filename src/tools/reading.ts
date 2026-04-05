@@ -208,4 +208,22 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_order",
+    "Query a specific order by orderId or origClientOrderId",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      orderId: z.number().optional().describe("Order ID"),
+      origClientOrderId: z.string().optional().describe("Original client order ID"),
+    },
+    async (params) => {
+      try {
+        const result = await client.getOrder(params);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
