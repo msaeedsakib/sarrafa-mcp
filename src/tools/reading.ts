@@ -321,4 +321,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_asset_detail",
+    "Get asset details including fees and limits",
+    { asset: z.string().optional().describe("Asset symbol, e.g. BTC. Omit for all assets") },
+    async ({ asset }) => {
+      try {
+        const result = await client.getAssetDetail(asset ? { asset } : undefined);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
