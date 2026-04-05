@@ -281,4 +281,24 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_deposit_history",
+    "Get deposit history, optionally filtered by coin or status",
+    {
+      coin: z.string().optional().describe("Coin symbol, e.g. BTC"),
+      status: z.enum(["0", "1", "2", "6", "7", "8"]).optional().describe("0=pending, 1=success, 6=credited"),
+      startTime: z.number().optional().describe("Start time in milliseconds"),
+      endTime: z.number().optional().describe("End time in milliseconds"),
+      limit: z.number().optional().describe("Number of results"),
+    },
+    async ({ coin, status, startTime, endTime, limit }) => {
+      try {
+        const result = await client.getDepositHistory({ coin, status, startTime, endTime, limit });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
