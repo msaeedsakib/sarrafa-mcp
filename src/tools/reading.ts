@@ -79,4 +79,20 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_ticker_24hr",
+    "Get 24-hour price change statistics for one or all symbols",
+    { symbol: z.string().optional().describe("Trading pair, e.g. BTCUSDT. Omit for all symbols") },
+    async ({ symbol }) => {
+      try {
+        const result = symbol
+          ? await client.get24hrChangeStatistics({ symbol })
+          : await client.get24hrChangeStatistics();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
