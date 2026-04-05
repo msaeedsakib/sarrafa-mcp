@@ -240,4 +240,37 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "place_margin_order",
+    "Place a margin trade order",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      side: z.enum(["BUY", "SELL"]).describe("Order side"),
+      type: z.enum([
+        "LIMIT", "MARKET", "STOP_LOSS", "STOP_LOSS_LIMIT",
+        "TAKE_PROFIT", "TAKE_PROFIT_LIMIT", "LIMIT_MAKER",
+      ]).describe("Order type"),
+      isIsolated: z.boolean().optional().describe("True for isolated margin"),
+      timeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Time in force"),
+      quantity: z.number().optional().describe("Order quantity"),
+      quoteOrderQty: z.number().optional().describe("Quote quantity for MARKET orders"),
+      price: z.number().optional().describe("Order price"),
+      stopPrice: z.number().optional().describe("Stop price"),
+      newClientOrderId: z.string().optional().describe("Custom order ID"),
+      newOrderRespType: z.enum(["ACK", "RESULT", "FULL"]).optional().describe("Response type"),
+      sideEffectType: z.enum(["NO_SIDE_EFFECT", "MARGIN_BUY", "AUTO_REPAY"]).optional().describe("Side effect type"),
+    },
+    async ({ isIsolated, ...rest }) => {
+      try {
+        const result = await client.marginAccountNewOrder({
+          ...rest,
+          isIsolated: isIsolated ? "TRUE" : undefined,
+        } as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
