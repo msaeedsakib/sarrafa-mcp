@@ -363,4 +363,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_all_assets",
+    "Get all assets available for margin trading",
+    {},
+    async () => {
+      try {
+        const result = await client.getAllMarginAssets();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
