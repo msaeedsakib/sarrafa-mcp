@@ -335,4 +335,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_all_coins_info",
+    "Get all coin network information including deposit/withdraw details",
+    {},
+    async () => {
+      try {
+        const result = await client.getBalances();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
