@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.*
+
+# Package tarballs
+*.tgz
+
+# Project internal
+plan/
+assets/
+docs/
+CLAUDE.md
+AGENTS.md
+PROMPTS.md
+.claude/
+.playwright-mcp/
