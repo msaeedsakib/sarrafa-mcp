@@ -483,4 +483,24 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_transfer_history",
+    "Get universal transfer history between wallets",
+    {
+      type: z.string().describe("Transfer type, e.g. MAIN_MARGIN, MARGIN_MAIN"),
+      startTime: z.number().optional().describe("Start time in milliseconds"),
+      endTime: z.number().optional().describe("End time in milliseconds"),
+      current: z.number().optional().describe("Page number, starting from 1"),
+      size: z.number().optional().describe("Page size, default 10, max 100"),
+    },
+    async (params) => {
+      try {
+        const result = await client.getUniversalTransferHistory(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
