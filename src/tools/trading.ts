@@ -56,4 +56,18 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "cancel_all_orders",
+    "Cancel all open orders for a symbol",
+    { symbol: z.string().describe("Trading pair, e.g. BTCUSDT") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.cancelAllSymbolOrders({ symbol });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
