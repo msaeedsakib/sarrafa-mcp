@@ -65,4 +65,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_ticker_price",
+    "Get latest price for one or all trading symbols",
+    { symbol: z.string().optional().describe("Trading pair, e.g. BTCUSDT. Omit for all symbols") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.getSymbolPriceTicker(symbol ? { symbol } : undefined);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
