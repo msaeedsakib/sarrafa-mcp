@@ -292,4 +292,18 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "cancel_all_margin_orders",
+    "Cancel all open margin orders for a symbol",
+    { symbol: z.string().describe("Trading pair, e.g. BTCUSDT") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.marginAccountCancelOpenOrders({ symbol });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
