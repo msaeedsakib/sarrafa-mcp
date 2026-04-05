@@ -126,4 +126,34 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "place_oto_order",
+    "Place an OTO (One-Triggers-the-Other) order",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      workingType: z.enum(["LIMIT", "LIMIT_MAKER"]).describe("Working order type"),
+      workingSide: z.enum(["BUY", "SELL"]).describe("Working order side"),
+      workingPrice: z.string().describe("Working order price"),
+      workingQuantity: z.string().describe("Working order quantity"),
+      workingTimeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Working order time in force"),
+      workingClientOrderId: z.string().optional().describe("Client ID for working order"),
+      pendingType: z.string().describe("Pending order type"),
+      pendingSide: z.enum(["BUY", "SELL"]).describe("Pending order side"),
+      pendingQuantity: z.string().describe("Pending order quantity"),
+      pendingPrice: z.string().optional().describe("Pending order price"),
+      pendingStopPrice: z.string().optional().describe("Pending order stop price"),
+      pendingClientOrderId: z.string().optional().describe("Client ID for pending order"),
+      listClientOrderId: z.string().optional().describe("Client ID for the order list"),
+      newOrderRespType: z.enum(["ACK", "FULL", "RESULT"]).optional().describe("Response type"),
+    },
+    async (params) => {
+      try {
+        const result = await client.submitNewOrderListOTO(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
