@@ -1,0 +1,26 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { MainClient } from "binance";
+import { z } from "zod";
+import { formatBinanceError } from "../errors.js";
+
+const READ_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  openWorldHint: true,
+} as const;
+
+export function registerReadingTools(server: McpServer, client: MainClient) {
+  server.tool(
+    "get_account_info",
+    "Get current account information including balances, permissions, and commission rates",
+    { omitZeroBalances: z.boolean().optional().describe("When true, only returns non-zero balances") },
+    async ({ omitZeroBalances }) => {
+      try {
+        const result = await client.getAccountInformation({ omitZeroBalances });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
+}

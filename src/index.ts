@@ -3,6 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createBinanceClient } from "./client.js";
+import { registerReadingTools } from "./tools/reading.js";
 
 const server = new McpServer({
   name: "sarrafa-mcp",
@@ -10,6 +11,8 @@ const server = new McpServer({
 });
 
 const client = createBinanceClient();
+
+registerReadingTools(server, client);
 
 async function main() {
   const transport = new StdioServerTransport();
