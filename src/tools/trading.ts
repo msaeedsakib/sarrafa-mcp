@@ -306,4 +306,24 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "isolated_margin_transfer",
+    "Transfer assets between spot and isolated margin accounts",
+    {
+      asset: z.string().describe("Asset to transfer, e.g. USDT"),
+      symbol: z.string().describe("Isolated margin pair, e.g. BTCUSDT"),
+      transFrom: z.enum(["SPOT", "ISOLATED_MARGIN"]).describe("Transfer from account"),
+      transTo: z.enum(["SPOT", "ISOLATED_MARGIN"]).describe("Transfer to account"),
+      amount: z.number().describe("Amount to transfer"),
+    },
+    async (params) => {
+      try {
+        const result = await client.isolatedMarginAccountTransfer(params);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
