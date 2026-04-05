@@ -23,4 +23,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_account_status",
+    "Get account status (normal or locked)",
+    {},
+    async () => {
+      try {
+        const result = await client.getAccountStatus();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
