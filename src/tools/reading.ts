@@ -37,4 +37,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_api_permissions",
+    "Get current API key permissions and restrictions",
+    {},
+    async () => {
+      try {
+        const result = await client.getApiKeyPermissions();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
