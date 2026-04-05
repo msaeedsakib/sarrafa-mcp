@@ -433,4 +433,24 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_all_orders",
+    "Get all margin orders for a symbol (active, canceled, filled)",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      orderId: z.number().optional().describe("Order ID to start from"),
+      startTime: z.number().optional().describe("Start time in milliseconds"),
+      endTime: z.number().optional().describe("End time in milliseconds"),
+      limit: z.number().optional().describe("Number of results, default 500, max 1000"),
+    },
+    async (params) => {
+      try {
+        const result = await client.queryMarginAccountAllOrders(params);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
