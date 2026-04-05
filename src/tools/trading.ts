@@ -190,4 +190,29 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "margin_borrow",
+    "Borrow assets on margin",
+    {
+      asset: z.string().describe("Asset to borrow, e.g. USDT"),
+      amount: z.number().describe("Amount to borrow"),
+      isIsolated: z.boolean().optional().describe("True for isolated margin"),
+      symbol: z.string().describe("Trading pair, required for isolated margin"),
+    },
+    async ({ asset, amount, isIsolated, symbol }) => {
+      try {
+        const result = await client.submitMarginAccountBorrowRepay({
+          asset,
+          amount,
+          isIsolated: isIsolated ? "TRUE" : "FALSE",
+          symbol,
+          type: "BORROW",
+        });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
