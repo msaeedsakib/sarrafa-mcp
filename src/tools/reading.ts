@@ -156,4 +156,28 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_exchange_info",
+    "Get exchange trading rules, symbol info, and filters",
+    {
+      symbol: z.string().optional().describe("Single trading pair, e.g. BTCUSDT"),
+      symbols: z.array(z.string()).optional().describe("Array of trading pairs"),
+      permissions: z.string().optional().describe("Filter by permissions, e.g. SPOT,MARGIN"),
+    },
+    async ({ symbol, symbols, permissions }) => {
+      try {
+        const params: { symbol?: string; symbols?: string[]; permissions?: string } = {};
+        if (symbol) params.symbol = symbol;
+        if (symbols) params.symbols = symbols;
+        if (permissions) params.permissions = permissions;
+        const result = await client.getExchangeInfo(
+          Object.keys(params).length > 0 ? params : undefined,
+        );
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
