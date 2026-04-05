@@ -51,4 +51,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_trade_fee",
+    "Get trading fee rates for a symbol or all symbols",
+    { symbol: z.string().optional().describe("Trading pair, e.g. BTCUSDT. Omit for all") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.getTradeFee(symbol ? { symbol } : undefined);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
