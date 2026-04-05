@@ -180,4 +180,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_avg_price",
+    "Get current average price for a symbol",
+    { symbol: z.string().describe("Trading pair, e.g. BTCUSDT") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.getAvgPrice({ symbol });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
