@@ -405,4 +405,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_isolated_margin_account",
+    "Get isolated margin account info for specified symbols",
+    { symbols: z.string().optional().describe("Comma-separated symbols, max 5, e.g. BTCUSDT,ETHUSDT") },
+    async ({ symbols }) => {
+      try {
+        const result = await client.getIsolatedMarginAccountInfo(symbols ? { symbols } : undefined);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
