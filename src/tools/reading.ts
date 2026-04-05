@@ -115,4 +115,28 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_klines",
+    "Get candlestick/kline data for a symbol",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      interval: z.enum([
+        "1s", "1m", "3m", "5m", "15m", "30m",
+        "1h", "2h", "4h", "6h", "8h", "12h",
+        "1d", "3d", "1w", "1M",
+      ]).describe("Kline interval"),
+      startTime: z.number().optional().describe("Start time in milliseconds"),
+      endTime: z.number().optional().describe("End time in milliseconds"),
+      limit: z.number().optional().describe("Number of results, default 500, max 1000"),
+    },
+    async (params) => {
+      try {
+        const result = await client.getKlines(params);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
