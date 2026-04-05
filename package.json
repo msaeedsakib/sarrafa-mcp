@@ -1,0 +1,42 @@
+{
+  "name": "sarrafa-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for AI agents to interact with Binance — trading, transfers, and market data",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "sarrafa-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target node",
+    "dev": "bun run src/index.ts",
+    "test": "bun test",
+    "prepublishOnly": "bun run build"
+  },
+  "keywords": [
+    "mcp",
+    "binance",
+    "trading",
+    "crypto",
+    "ai",
+    "claude",
+    "agent"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "binance": "^2.15.1",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.10",
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3"
+  }
+}
