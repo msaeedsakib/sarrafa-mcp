@@ -101,4 +101,29 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "place_oco_order",
+    "Place an OCO (One-Cancels-the-Other) order",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      side: z.enum(["BUY", "SELL"]).describe("Order side"),
+      quantity: z.number().describe("Order quantity"),
+      price: z.number().describe("Limit order price"),
+      stopPrice: z.number().describe("Stop order trigger price"),
+      listClientOrderId: z.string().optional().describe("Client ID for the order list"),
+      limitClientOrderId: z.string().optional().describe("Client ID for the limit order"),
+      stopClientOrderId: z.string().optional().describe("Client ID for the stop order"),
+      stopLimitPrice: z.number().optional().describe("Stop limit price"),
+      stopLimitTimeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Time in force for stop limit"),
+    },
+    async (params) => {
+      try {
+        const result = await client.submitNewOCO(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
