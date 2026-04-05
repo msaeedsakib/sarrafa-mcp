@@ -377,4 +377,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_all_pairs",
+    "Get all cross margin trading pairs",
+    {},
+    async () => {
+      try {
+        const result = await client.getAllCrossMarginPairs();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
