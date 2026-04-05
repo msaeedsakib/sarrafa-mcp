@@ -95,4 +95,24 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_order_book",
+    "Get order book depth (bids and asks) for a symbol",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      limit: z.union([
+        z.literal(5), z.literal(10), z.literal(20), z.literal(50),
+        z.literal(100), z.literal(500), z.literal(1000), z.literal(5000),
+      ]).optional().describe("Number of entries. Valid: 5, 10, 20, 50, 100, 500, 1000, 5000"),
+    },
+    async ({ symbol, limit }) => {
+      try {
+        const result = await client.getOrderBook({ symbol, limit });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
