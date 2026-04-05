@@ -419,4 +419,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_open_orders",
+    "Get open margin orders, optionally filtered by symbol",
+    { symbol: z.string().optional().describe("Trading pair. Omit for all symbols") },
+    async ({ symbol }) => {
+      try {
+        const result = await client.queryMarginAccountOpenOrders({ symbol: symbol ?? "" });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
