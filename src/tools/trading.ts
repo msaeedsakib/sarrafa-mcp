@@ -1,0 +1,40 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { MainClient } from "binance";
+import { z } from "zod";
+import { formatBinanceError } from "../errors.js";
+
+const DESTRUCTIVE_ANNOTATIONS = {
+  destructiveHint: true,
+  readOnlyHint: false,
+  openWorldHint: true,
+} as const;
+
+export function registerTradingTools(server: McpServer, client: MainClient) {
+  server.tool(
+    "place_order",
+    "Place a new spot order (market, limit, stop-loss, take-profit, limit-maker)",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      side: z.enum(["BUY", "SELL"]).describe("Order side"),
+      type: z.enum([
+        "LIMIT", "MARKET", "STOP_LOSS", "STOP_LOSS_LIMIT",
+        "TAKE_PROFIT", "TAKE_PROFIT_LIMIT", "LIMIT_MAKER",
+      ]).describe("Order type"),
+      timeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Required for LIMIT orders"),
+      quantity: z.number().optional().describe("Order quantity"),
+      quoteOrderQty: z.number().optional().describe("Quote quantity for MARKET orders (e.g., spend $100 worth)"),
+      price: z.number().optional().describe("Required for LIMIT orders"),
+      stopPrice: z.number().optional().describe("Required for STOP_LOSS, TAKE_PROFIT types"),
+      newClientOrderId: z.string().optional().describe("Custom order ID"),
+      newOrderRespType: z.enum(["ACK", "RESULT", "FULL"]).optional().describe("Response detail level"),
+    },
+    async (params) => {
+      try {
+        const result = await client.submitNewOrder(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
+}
