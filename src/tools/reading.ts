@@ -349,4 +349,18 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_account",
+    "Get cross margin account details including balances and margin level",
+    {},
+    async () => {
+      try {
+        const result = await client.queryCrossMarginAccountDetails();
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
