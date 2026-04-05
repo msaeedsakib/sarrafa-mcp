@@ -156,4 +156,38 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "place_otoco_order",
+    "Place an OTOCO (One-Triggers-a-One-Cancels-The-Other) order",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      workingType: z.enum(["LIMIT", "LIMIT_MAKER"]).describe("Working order type"),
+      workingSide: z.enum(["BUY", "SELL"]).describe("Working order side"),
+      workingPrice: z.string().describe("Working order price"),
+      workingQuantity: z.string().describe("Working order quantity"),
+      workingTimeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Working order time in force"),
+      workingClientOrderId: z.string().optional().describe("Client ID for working order"),
+      pendingSide: z.enum(["BUY", "SELL"]).describe("Pending orders side"),
+      pendingQuantity: z.string().describe("Pending orders quantity"),
+      pendingAboveType: z.enum(["LIMIT_MAKER", "STOP_LOSS", "STOP_LOSS_LIMIT"]).describe("Above order type"),
+      pendingAbovePrice: z.string().optional().describe("Above order price"),
+      pendingAboveStopPrice: z.string().optional().describe("Above order stop price"),
+      pendingAboveClientOrderId: z.string().optional().describe("Client ID for above order"),
+      pendingBelowType: z.enum(["LIMIT_MAKER", "STOP_LOSS", "STOP_LOSS_LIMIT"]).describe("Below order type"),
+      pendingBelowPrice: z.string().optional().describe("Below order price"),
+      pendingBelowStopPrice: z.string().optional().describe("Below order stop price"),
+      pendingBelowClientOrderId: z.string().optional().describe("Client ID for below order"),
+      listClientOrderId: z.string().optional().describe("Client ID for the order list"),
+      newOrderRespType: z.enum(["ACK", "FULL", "RESPONSE"]).optional().describe("Response type"),
+    },
+    async (params) => {
+      try {
+        const result = await client.submitNewOrderListOTOCO(params as any);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
