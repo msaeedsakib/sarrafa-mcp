@@ -273,4 +273,23 @@ export function registerTradingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "cancel_margin_order",
+    "Cancel a margin order",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      orderId: z.number().optional().describe("Order ID to cancel"),
+      origClientOrderId: z.string().optional().describe("Original client order ID"),
+      newClientOrderId: z.string().optional().describe("New client order ID for cancel"),
+    },
+    async (params) => {
+      try {
+        const result = await client.marginAccountCancelOrder(params);
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
