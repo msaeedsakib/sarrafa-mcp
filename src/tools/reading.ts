@@ -453,4 +453,34 @@ export function registerReadingTools(server: McpServer, client: MainClient) {
       }
     },
   );
+
+  server.tool(
+    "get_margin_my_trades",
+    "Get margin trade history for a symbol",
+    {
+      symbol: z.string().describe("Trading pair, e.g. BTCUSDT"),
+      isIsolated: z.boolean().optional().describe("True for isolated margin"),
+      orderId: z.number().optional().describe("Filter by order ID"),
+      startTime: z.number().optional().describe("Start time in milliseconds"),
+      endTime: z.number().optional().describe("End time in milliseconds"),
+      fromId: z.number().optional().describe("Trade ID to start from"),
+      limit: z.number().optional().describe("Number of results, default 500, max 1000"),
+    },
+    async ({ symbol, isIsolated, orderId, startTime, endTime, fromId, limit }) => {
+      try {
+        const result = await client.queryMarginAccountTradeList({
+          symbol,
+          isIsolated: isIsolated ? "TRUE" : undefined,
+          orderId,
+          startTime,
+          endTime,
+          fromId,
+          limit,
+        });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (error) {
+        return formatBinanceError(error);
+      }
+    },
+  );
 }
